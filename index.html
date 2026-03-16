@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0e0e14">
+<title>다국어 동시통역 · Multilingual Interpreter</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e14;--s1:#16161f;--s2:#1e1e2a;--s3:#252535;
+  --bd:rgba(255,255,255,.08);--bd2:rgba(255,255,255,.15);
+  --tx:#f0eeff;--mt:#7878a0;
+  --ac:#7c5cfc;--ac2:#56cfb2;--ac3:#fc5c7d;
+  --ok:#22c55e;--wn:#f59e0b;--er:#ef4444;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'IBM Plex Sans','Noto Sans KR',sans-serif;color:var(--tx)}
+body{display:flex;flex-direction:column}
+
+.hdr{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;flex-wrap:wrap;min-height:50px}
+.logo{font-size:14px;font-weight:600;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.apibadge{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mt)}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--ok);flex-shrink:0;animation:pu 2s infinite}
+.pulse.warn{background:var(--wn)}.pulse.err{background:var(--er);animation:none}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+.hdrr{margin-left:auto;display:flex;gap:6px}
+.tbtn{padding:5px 10px;border-radius:20px;border:1px solid var(--bd2);background:transparent;color:var(--tx);font-size:11px;cursor:pointer;font-family:inherit;transition:background .15s;white-space:nowrap}
+.tbtn:hover{background:var(--s3)}
+
+.lbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--s1);border-bottom:1px solid var(--bd);flex-shrink:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.lbar::-webkit-scrollbar{display:none}
+.lbl{font-size:11px;color:var(--mt);white-space:nowrap;flex-shrink:0}
+.lsel{padding:5px 9px;border-radius:16px;border:1px solid var(--bd2);background:var(--s2);color:var(--tx);font-size:12px;font-family:inherit;cursor:pointer;outline:none;flex-shrink:0}
+.lsel:focus{border-color:var(--ac)}
+.swbtn{padding:5px 11px;border-radius:16px;border:1px solid var(--bd2);background:transparent;color:var(--ac);font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0;transition:background .15s}
+.swbtn:hover{background:rgba(124,92,252,.15)}
+.engpill{margin-left:auto;font-size:10px;padding:3px 8px;border-radius:10px;background:rgba(86,207,178,.12);color:var(--ac2);white-space:nowrap;flex-shrink:0}
+
+.chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.chat::-webkit-scrollbar{width:3px}
+.chat::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+
+.mw{display:flex;flex-direction:column;max-width:86%;animation:fu .22s ease}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.mw.r{align-self:flex-end;align-items:flex-end}
+.mw.l{align-self:flex-start;align-items:flex-start}
+.mmeta{font-size:11px;color:var(--mt);margin-bottom:3px;padding:0 3px}
+.bbl{padding:11px 14px;border-radius:var(--r);font-size:14px;line-height:1.65;word-break:break-word}
+.bbl.r{background:linear-gradient(135deg,#1e1540,#1a2540);border:1px solid rgba(124,92,252,.25);border-bottom-right-radius:4px}
+.bbl.l{background:var(--s2);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.orig{font-size:12px;opacity:.55;margin-top:6px;padding-top:6px;border-top:1px solid var(--bd)}
+.bctrl{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.spk{padding:3px 10px;border-radius:11px;font-size:11px;border:1px solid var(--bd2);background:transparent;color:var(--ac2);cursor:pointer;font-family:inherit;transition:background .15s}
+.spk:hover,.spk.on{background:rgba(86,207,178,.12)}
+.ebdg{font-size:10px;color:var(--mt)}
+.typ-wrap{align-self:flex-start}
+.typ{display:flex;align-items:center;gap:4px;padding:11px 15px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);border-bottom-left-radius:4px}
+.typ span{width:5px;height:5px;border-radius:50%;background:var(--mt);animation:bo 1.1s infinite}
+.typ span:nth-child(2){animation-delay:.18s}.typ span:nth-child(3){animation-delay:.36s}
+@keyframes bo{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
+.sysmsg{align-self:center;text-align:center;font-size:12px;color:var(--mt);padding:8px 14px;background:var(--s2);border-radius:20px;max-width:90%}
+.welcome{padding:14px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);font-size:13px;color:var(--mt);line-height:1.75}
+.welcome b{color:var(--ac2);font-weight:500}
+
+.iarea{padding:10px 13px;border-top:1px solid var(--bd);background:var(--s1);flex-shrink:0}
+.ilog{font-size:10px;color:var(--mt);min-height:15px;line-height:1.4;margin-bottom:6px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.irow{display:flex;gap:7px;align-items:flex-end}
+.ibox{flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--bd2);background:var(--s2);color:var(--tx);font-family:inherit;font-size:14px;resize:none;min-height:42px;max-height:108px;outline:none;line-height:1.5;display:block;transition:border-color .15s}
+.ibox:focus{border-color:var(--ac)}
+.ibox::placeholder{color:var(--mt)}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--bd2);background:transparent;color:var(--tx);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.ib:hover{border-color:var(--ac);color:var(--ac)}
+.ib.rec{background:var(--ac3);border-color:var(--ac3);color:#fff;animation:pu .6s infinite}
+.sbtn{padding:10px 16px;border-radius:20px;background:linear-gradient(135deg,var(--ac),#5c3ffc);color:#fff;border:none;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s;flex-shrink:0;white-space:nowrap}
+.sbtn:hover{opacity:.85}.sbtn:disabled{opacity:.4;cursor:not-allowed}
+
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:999;padding:16px}
+.mdl{background:var(--s1);border:1px solid var(--bd2);border-radius:var(--r);padding:22px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto}
+.mdl h2{font-size:15px;margin-bottom:14px;font-weight:600}
+.mc{float:right;background:none;border:none;color:var(--mt);font-size:20px;cursor:pointer;margin:-2px -4px 0 0}
+.er-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}
+.er-row:last-child{border:none}
+.en{font-weight:500}.el{font-size:11px;color:var(--mt);margin-top:2px}
+.es{font-size:11px;padding:2px 8px;border-radius:9px}
+.es.ok{background:rgba(34,197,94,.15);color:var(--ok)}
+.es.off{background:rgba(239,68,68,.15);color:var(--er)}
+.es.unk{background:rgba(245,158,11,.15);color:var(--wn)}
+
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+@media(max-width:480px){.bbl{font-size:13px}.mw{max-width:92%}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">🌐 다국어 동시통역</div>
+  <div class="apibadge"><div class="pulse" id="apDot"></div><span id="apTxt">연결 확인 중...</span></div>
+  <div class="hdrr">
+    <button class="tbtn" onclick="showModal()">⚙ TTS 현황</button>
+    <button class="tbtn" onclick="clearChat()">🗑 초기화</button>
+  </div>
+</div>
+
+<div class="lbar">
+  <span class="lbl">내 언어:</span>
+  <select class="lsel" id="myL" onchange="refreshLang()"></select>
+  <button class="swbtn" onclick="swapLangs()" title="언어 교체">⇄</button>
+  <span class="lbl">상대:</span>
+  <select class="lsel" id="thL" onchange="refreshLang()"></select>
+  <div class="engpill" id="engPill">TTS 준비중</div>
+</div>
+
+<div class="chat" id="chat">
+  <div class="sysmsg">다국어 동시통역 — 12개 언어 · 8중 TTS 폴백 시스템</div>
+  <div class="mw l">
+    <div class="welcome">
+      👋 <b>사용 방법</b><br>
+      아래 입력창에 메시지를 입력하거나 🎤 마이크 버튼을 누르세요.<br>
+      자동으로 번역 후 음성으로 읽어드립니다.<br><br>
+      <b>지원 언어:</b> 한국어, 영어, 일본어, 중국어, 몽골어, 방글라데시어, 라오스어, 베트남어, 말레이어, 인도네시아어, 캄보디아어, 태국어, 버마어<br><br>
+      <b>TTS 엔진 우선순위 (자동 폴백):</b><br>
+      Web Speech → StreamElements → Google TTS → VoiceRSS → TikTok → Azure → HuggingFace/MMS → Edge Proxy
+    </div>
+  </div>
+</div>
+
+<div class="iarea">
+  <div class="ilog" id="ilog">준비 완료 — 메시지를 입력하거나 마이크를 누르세요</div>
+  <div class="irow">
+    <textarea class="ibox" id="ibox" placeholder="메시지 입력... (Enter=전송, Shift+Enter=줄바꿈)" rows="1"
+      onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+    <button class="ib" id="micB" onclick="toggleMic()" title="음성 입력">🎤</button>
+    <button class="sbtn" id="sendB" onclick="send()">전송 ▶</button>
+  </div>
+</div>
+
+<div class="mbg" id="modal" style="display:none" onclick="bgClose(event)">
+  <div class="mdl">
+    <button class="mc" onclick="closeModal()">✕</button>
+    <h2>🔊 TTS 엔진 현황</h2>
+    <div id="engList"></div>
+    <p style="font-size:11px;color:var(--mt);margin-top:14px;line-height:1.6">
+      실패한 엔진은 5분 후 자동 재시도됩니다.<br>
+      성공한 엔진은 해당 언어에 캐시되어 다음 번에 우선 사용됩니다.
+    </p>
+  </div>
+</div>
+
+<script>
+const LANGS=[
+  {c:'ko',n:'한국어 Korean',   bcp:'ko-KR',ms:'ko-KR-SunHiNeural',   gt:'ko',  vr:'ko-kr',se:'Seoyeon'},
+  {c:'en',n:'영어 English',    bcp:'en-US',ms:'en-US-JennyNeural',    gt:'en',  vr:'en-us',se:'Joanna'},
+  {c:'ja',n:'일본어 Japanese', bcp:'ja-JP',ms:'ja-JP-NanamiNeural',   gt:'ja',  vr:'ja-jp',se:'Mizuki'},
+  {c:'zh',n:'중국어 Chinese',  bcp:'zh-CN',ms:'zh-CN-XiaoxiaoNeural', gt:'zh-CN',vr:'zh-cn',se:'Zhiyu'},
+  {c:'mn',n:'몽골어 Mongolian',bcp:'mn-MN',ms:'mn-MN-YesuiNeural',    gt:'mn',  vr:null,   se:null},
+  {c:'bn',n:'방글라 Bengali',  bcp:'bn-BD',ms:'bn-BD-NabanitaNeural', gt:'bn',  vr:'bn-in',se:null},
+  {c:'lo',n:'라오스어 Lao',    bcp:'lo-LA',ms:'lo-LA-KeomanyNeural',  gt:'lo',  vr:null,   se:null},
+  {c:'vi',n:'베트남어 Vietnamese',bcp:'vi-VN',ms:'vi-VN-HoaiMyNeural',gt:'vi',  vr:'vi-vn',se:null},
+  {c:'ms',n:'말레이어 Malay',  bcp:'ms-MY',ms:'ms-MY-YasminNeural',   gt:'ms',  vr:'ms-my',se:null},
+  {c:'id',n:'인도네시아어 Indonesian',bcp:'id-ID',ms:'id-ID-GadisNeural',gt:'id',vr:'id-id',se:null},
+  {c:'km',n:'캄보디아어 Khmer',bcp:'km-KH',ms:'km-KH-SreymomNeural',  gt:'km',  vr:null,   se:null},
+  {c:'th',n:'태국어 Thai',     bcp:'th-TH',ms:'th-TH-PremwadeeNeural',gt:'th',  vr:'th-th',se:null},
+  {c:'my',n:'버마어 Burmese',  bcp:'my-MM',ms:'my-MM-NilarNeural',    gt:'my',  vr:null,   se:null},
+];
+
+let myL,thL;
+const engStat={},failTime={},bestEng={};
+
+// ─── TTS ENGINE 1: Web Speech API ───
+function tts_ws(text,lang){
+  return new Promise((res,rej)=>{
+    if(!window.speechSynthesis)return rej(new Error('no_synth'));
+    const voices=speechSynthesis.getVoices();
+    if(!voices.length)return rej(new Error('voices_not_loaded'));
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang.bcp;
+    const v=voices.find(x=>x.lang===lang.bcp)||voices.find(x=>x.lang.startsWith(lang.c+'-'))||voices.find(x=>x.lang.toLowerCase().startsWith(lang.c));
+    if(v)u.voice=v;
+    else if(!['en','ko','zh','ja'].includes(lang.c))return rej(new Error('no_voice:'+lang.c));
+    u.rate=.95;u.onend=()=>res('Web Speech');u.onerror=e=>rej(new Error(e.error||'ws_err'));
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  });
+}
+
+// ─── TTS ENGINE 2: StreamElements ───
+async function tts_se(text,lang){
+  const vm={ko:'Seoyeon',en:'Joanna',ja:'Mizuki',zh:'Zhiyu',vi:'Lotte',id:'Lotte',th:'Lotte',ms:'Lotte',bn:'Lotte'};
+  const voice=vm[lang.c];if(!voice)throw new Error('no_se_voice:'+lang.c);
+  const r=await ftch(`https://api.streamelements.com/kappa/v2/speech?voice=${voice}&text=${encodeURIComponent(text.substring(0,200))}`,{},8000);
+  if(!r.ok)throw new Error('se_'+r.status);
+  const blob=await r.blob();if(blob.size<200)throw new Error('se_empty');
+  return playBlob(blob,'StreamElements');
+}
+
+// ─── TTS ENGINE 3: Google Translate TTS ───
+async function tts_gt(text,lang){
+  const parts=splitTxt(text,190);
+  for(const p of parts){
+    const url=`https://translate.googleapis.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(p)}&tl=${lang.gt}&client=gtx`;
+    const r=await ftch(url,{headers:{'User-Agent':'Mozilla/5.0 (compatible)'}},7000);
+    if(!r.ok)throw new Error('gt_'+r.status);
+    const blob=await r.blob();if(blob.size<100)throw new Error('gt_empty');
+    await playBlob(blob,'Google TTS');
+  }
+  return 'Google TTS';
+}
+
+// ─── TTS ENGINE 4: VoiceRSS ───
+async function tts_vr(text,lang){
+  if(!lang.vr)throw new Error('no_vr_lang:'+lang.c);
+  const key='f6d3af4c7a964b7bb89b9db9a0a2c432';
+  const url=`https://api.voicerss.org/?key=${key}&hl=${lang.vr}&src=${encodeURIComponent(text.substring(0,500))}&c=MP3&f=16khz_16bit_mono`;
+  const r=await ftch(url,{},10000);
+  if(!r.ok)throw new Error('vr_'+r.status);
+  const t=await r.clone().text();if(t.startsWith('ERROR'))throw new Error(t);
+  const blob=await r.blob();if(blob.size<200)throw new Error('vr_empty');
+  return playBlob(blob,'VoiceRSS');
+}
+
+// ─── TTS ENGINE 5: TikTok TTS ───
+async function tts_tt(text,lang){
+  const vm={ko:'kr_003',en:'en_us_001',ja:'jp_001',zh:'zh_female_xingyuezhetian',vi:'vi_female',id:'id_001',th:'th_001'};
+  const voice=vm[lang.c];if(!voice)throw new Error('no_tt_voice:'+lang.c);
+  const r=await ftch('https://tiktok-tts.weilnet.workers.dev/api/generation',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({text:text.substring(0,200),voice})
+  },10000);
+  if(!r.ok)throw new Error('tt_'+r.status);
+  const d=await r.json();if(!d.data)throw new Error('tt_nodata');
+  return new Promise((res,rej)=>{
+    const a=new Audio('data:audio/mp3;base64,'+d.data);
+    a.onended=()=>res('TikTok TTS');a.onerror=rej;a.play().catch(rej);
+  });
+}
+
+// ─── TTS ENGINE 6: Azure Cognitive Speech ───
+async function tts_az(text,lang){
+  const regions=['eastus','southeastasia','eastasia','westus'];
+  for(const region of regions){
+    try{
+      const tRes=await ftch(`https://${region}.api.cognitive.microsoft.com/sts/v1.0/issueToken`,{method:'POST',headers:{'Ocp-Apim-Subscription-Key':''}},4000);
+      if(!tRes.ok)continue;
+      const token=await tRes.text();if(!token||token.length<10)continue;
+      const ssml=`<speak version='1.0' xml:lang='${lang.bcp}'><voice name='${lang.ms}'>${escXml(text.substring(0,400))}</voice></speak>`;
+      const aRes=await ftch(`https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`,{
+        method:'POST',headers:{'Authorization':'Bearer '+token,'Content-Type':'application/ssml+xml','X-Microsoft-OutputFormat':'audio-16khz-32kbitrate-mono-mp3'},body:ssml
+      },10000);
+      if(!aRes.ok)continue;
+      const blob=await aRes.blob();if(blob.size<300)continue;
+      return playBlob(blob,'Azure Speech');
+    }catch(e){continue;}
+  }
+  throw new Error('azure_all_failed');
+}
+
+// ─── TTS ENGINE 7: HuggingFace MMS-TTS (Meta) ───
+async function tts_hf(text,lang){
+  const mmsMap={ko:'kor',en:'eng',ja:'jpn',zh:'cmn',mn:'khk',bn:'ben',lo:'lao',vi:'vie',ms:'zsm',id:'ind',km:'khm',th:'tha',my:'mya'};
+  const mmsL=mmsMap[lang.c];if(!mmsL)throw new Error('no_mms_lang:'+lang.c);
+  const r=await ftch(`https://api-inference.huggingface.co/models/facebook/mms-tts-${mmsL}`,{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({inputs:text.substring(0,300)})
+  },25000);
+  if(r.status===503)throw new Error('hf_loading');
+  if(!r.ok)throw new Error('hf_'+r.status);
+  const blob=await r.blob();if(blob.size<500)throw new Error('hf_empty');
+  return playBlob(blob,'HuggingFace/MMS');
+}
+
+// ─── TTS ENGINE 8: Edge TTS Proxy ───
+async function tts_ep(text,lang){
+  const endpoints=[
+    {url:'https://tts.travisvn.com/v1/audio/speech',type:'openai'},
+    {url:'https://edge.speechma.com/tts',type:'query'},
+  ];
+  for(const ep of endpoints){
+    try{
+      let r;
+      if(ep.type==='openai'){
+        r=await ftch(ep.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'tts-1',voice:lang.ms,input:text.substring(0,500)})},12000);
+      } else {
+        r=await ftch(`${ep.url}?voice=${lang.ms}&text=${encodeURIComponent(text.substring(0,400))}`,{},10000);
+      }
+      if(!r.ok)continue;
+      const blob=await r.blob();if(blob.size<300)continue;
+      return playBlob(blob,'Edge TTS');
+    }catch(e){continue;}
+  }
+  throw new Error('ep_all_failed');
+}
+
+const ENGINES=[
+  {id:'ws', name:'Web Speech API',       fn:tts_ws, note:'브라우저 내장 · 가장 빠름'},
+  {id:'se', name:'StreamElements',       fn:tts_se, note:'무료 무제한 · 주요 언어'},
+  {id:'gt', name:'Google Translate TTS', fn:tts_gt, note:'전체 언어 · 무료'},
+  {id:'vr', name:'VoiceRSS',             fn:tts_vr, note:'무료 350회/일 · 주요 언어'},
+  {id:'tt', name:'TikTok TTS',           fn:tts_tt, note:'무료 고품질 · 일부 언어'},
+  {id:'az', name:'Azure Cognitive',      fn:tts_az, note:'MS 무료 토큰 · 전체 언어'},
+  {id:'hf', name:'HuggingFace/MMS',      fn:tts_hf, note:'Meta MMS · 전체 언어'},
+  {id:'ep', name:'Edge TTS Proxy',       fn:tts_ep, note:'MS Edge 프록시 · 전체 언어'},
+];
+
+const FAIL_CD=5*60*1000;
+
+async function speak(text,lang,btnEl){
+  if(!text?.trim())return null;
+  if(btnEl){btnEl.classList.add('on');btnEl.textContent='⏹';}
+  log('🔊 '+lang.n.split(' ')[0]+' 음성 생성 중...');
+  let order=[...ENGINES];
+  if(bestEng[lang.c]){
+    const i=order.findIndex(e=>e.id===bestEng[lang.c]);
+    if(i>0){const[e]=order.splice(i,1);order.unshift(e);}
+  }
+  let used=null;
+  for(const eng of order){
+    if(engStat[eng.id]==='fail'&&Date.now()-(failTime[eng.id]||0)<FAIL_CD)continue;
+    try{
+      log('⏳ ['+eng.name+'] 시도...');
+      const r=await eng.fn(text,lang);
+      used=r||eng.name;bestEng[lang.c]=eng.id;engStat[eng.id]='ok';
+      log('✅ ['+used+'] 완료');setEngPill(used);break;
+    }catch(e){
+      log('⚠ ['+eng.name+'] '+e.message+' → 다음...');
+      engStat[eng.id]='fail';failTime[eng.id]=Date.now();
+    }
+  }
+  if(!used)log('❌ 모든 TTS 엔진 실패 — 텍스트 확인');
+  if(btnEl){btnEl.classList.remove('on');btnEl.textContent='🔊 재생';}
+  return used;
+}
+
+// ─── Translation: Claude API ───
+async function translate(text,from,to){
+  const r=await ftch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`Translate from ${from.n} to ${to.n}. Return ONLY the translation, nothing else.\n\n${text}`}]})
+  },20000);
+  if(!r.ok){const t=await r.text();throw new Error('Claude '+r.status+': '+t.substring(0,80));}
+  const d=await r.json();return d.content?.[0]?.text?.trim()||'';
+}
+
+// ─── Utilities ───
+function ftch(url,opts={},ms=8000){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+  return fetch(url,{...opts,signal:c.signal}).finally(()=>clearTimeout(t));
+}
+function playBlob(blob,name){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(blob);const a=new Audio(url);
+    a.onended=()=>{URL.revokeObjectURL(url);res(name);};
+    a.onerror=e=>{URL.revokeObjectURL(url);rej(e);};
+    a.play().catch(rej);
+  });
+}
+function escXml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');}
+function splitTxt(text,max){
+  if(text.length<=max)return[text];
+  const out=[];let cur='';
+  for(const s of(text.match(/[^.!?。！？]+[.!?。！？]*/g)||[text])){
+    if((cur+s).length>max){if(cur)out.push(cur.trim());cur=s;}else cur+=s;
+  }
+  if(cur.trim())out.push(cur.trim());return out.length?out:[text.substring(0,max)];
+}
+function log(msg){document.getElementById('ilog').textContent=msg;}
+function setEngPill(n){document.getElementById('engPill').textContent=n||'자동';}
+
+// ─── UI ───
+function refreshLang(){
+  myL=LANGS.find(l=>l.c===document.getElementById('myL').value);
+  thL=LANGS.find(l=>l.c===document.getElementById('thL').value);
+}
+function swapLangs(){
+  const a=document.getElementById('myL').value,b=document.getElementById('thL').value;
+  document.getElementById('myL').value=b;document.getElementById('thL').value=a;refreshLang();
+}
+function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,108)+'px';}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+
+function addBubble(orig,translated,isMe){
+  const chat=document.getElementById('chat');
+  const from=isMe?myL:thL,to=isMe?thL:myL;
+  const wrap=document.createElement('div');wrap.className='mw '+(isMe?'r':'l');
+  const meta=document.createElement('div');meta.className='mmeta';
+  meta.textContent=from.n.split(' ')[0]+' → '+to.n.split(' ')[0];
+  const bbl=document.createElement('div');bbl.className='bbl '+(isMe?'r':'l');
+  const main=document.createElement('div');main.textContent=translated;bbl.appendChild(main);
+  const origDiv=document.createElement('div');origDiv.className='orig';origDiv.textContent='원문: '+orig;bbl.appendChild(origDiv);
+  const ctrl=document.createElement('div');ctrl.className='bctrl';
+  const spkB=document.createElement('button');spkB.className='spk';spkB.textContent='🔊 재생';
+  spkB.onclick=()=>speak(translated,to,spkB);
+  const ebdg=document.createElement('span');ebdg.className='ebdg';
+  ctrl.appendChild(spkB);ctrl.appendChild(ebdg);bbl.appendChild(ctrl);
+  wrap.appendChild(meta);wrap.appendChild(bbl);
+  chat.appendChild(wrap);chat.scrollTop=chat.scrollHeight;
+  return ebdg;
+}
+function addTyping(){
+  const chat=document.getElementById('chat');
+  const w=document.createElement('div');w.className='mw l typ-wrap';
+  w.innerHTML='<div class="typ"><span></span><span></span><span></span></div>';
+  chat.appendChild(w);chat.scrollTop=chat.scrollHeight;return w;
+}
+function addSys(msg){
+  const chat=document.getElementById('chat');
+  const d=document.createElement('div');d.className='sysmsg';d.textContent=msg;
+  chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+
+// ─── Send Flow ───
+let busy=false;
+async function send(){
+  if(busy)return;
+  const box=document.getElementById('ibox');
+  const text=box.value.trim();if(!text)return;
+  busy=true;document.getElementById('sendB').disabled=true;
+  box.value='';resize(box);
+  const typ=addTyping();
+  try{
+    log('🔄 번역 중...');
+    const translated=await translate(text,myL,thL);
+    typ.remove();
+    const ebdg=addBubble(text,translated,true);
+    log('🔊 TTS 음성 생성 중...');
+    const engine=await speak(translated,thL,null);
+    if(engine)ebdg.textContent='· '+engine;
+  }catch(e){
+    typ.remove();log('❌ '+e.message);addSys('⚠️ 오류: '+e.message);
+  }
+  busy=false;document.getElementById('sendB').disabled=false;box.focus();
+}
+
+// ─── Mic ───
+let recog=null,recording=false;
+function toggleMic(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){alert('음성 인식 미지원\nChrome 또는 Edge를 사용하세요');return;}
+  if(recording){recog?.stop();return;}
+  recog=new SR();recog.lang=myL.bcp;recog.interimResults=false;
+  recog.onstart=()=>{recording=true;document.getElementById('micB').classList.add('rec');log('🎤 말씀하세요...');};
+  recog.onresult=e=>{document.getElementById('ibox').value=e.results[0][0].transcript;resize(document.getElementById('ibox'));send();};
+  recog.onerror=e=>log('🎤 오류: '+e.error);
+  recog.onend=()=>{recording=false;document.getElementById('micB').classList.remove('rec');};
+  recog.start();
+}
+
+// ─── Modal ───
+function showModal(){
+  const list=document.getElementById('engList');list.innerHTML='';
+  ENGINES.forEach(eng=>{
+    const s=engStat[eng.id];
+    const row=document.createElement('div');row.className='er-row';
+    const sc=s==='ok'?'ok':s==='fail'?'off':'unk';
+    const sl=s==='ok'?'✅ 성공':s==='fail'?'❌ 실패':'⏳ 미시도';
+    row.innerHTML=`<div><div class="en">${eng.name}</div><div class="el">${eng.note}</div></div><span class="es ${sc}">${sl}</span>`;
+    list.appendChild(row);
+  });
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+function bgClose(e){if(e.target.id==='modal')closeModal();}
+function clearChat(){
+  const chat=document.getElementById('chat');
+  chat.innerHTML='<div class="sysmsg">채팅이 초기화되었습니다</div>';
+}
+
+// ─── Init ───
+(function init(){
+  const myEl=document.getElementById('myL'),thEl=document.getElementById('thL');
+  LANGS.forEach(l=>{myEl.add(new Option(l.n,l.c));thEl.add(new Option(l.n,l.c));});
+  myEl.value='ko';thEl.value='en';refreshLang();
+
+  if(window.speechSynthesis){
+    const loadV=()=>{
+      const v=speechSynthesis.getVoices();
+      if(v.length){log('✅ WebSpeech: '+v.length+'개 음성 로드');setEngPill('WebSpeech');}
+    };
+    speechSynthesis.onvoiceschanged=loadV;loadV();
+  }
+
+  (async()=>{
+    try{
+      const r=await ftch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:5,messages:[{role:'user',content:'hi'}]})},10000);
+      if(r.ok){document.getElementById('apDot').className='pulse';document.getElementById('apTxt').textContent='Claude AI 연결됨';}
+      else throw new Error(r.status);
+    }catch(e){document.getElementById('apDot').className='pulse warn';document.getElementById('apTxt').textContent='번역 엔진 대기 중';}
+  })();
+
+  log('✅ 준비 완료 — 메시지를 입력하거나 마이크를 누르세요');
+  setTimeout(()=>document.getElementById('ibox').focus(),300);
+})();
+</script>
+</body>
+</html>
